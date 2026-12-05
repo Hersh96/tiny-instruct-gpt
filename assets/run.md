@@ -37,13 +37,18 @@ Data: 131,363 SFT train / 23,851 SFT val chat examples; model is 12.59M params (
 
 `out/sft/ckpt.pt` is the best-val checkpoint (iter 1000), which is what the samples and the Space use.
 
+## Ablations
+
+`EXTRA=--no-compile ITERS=1500 bash scripts/ablate.sh` (Git Bash, venv python on PATH). About 22-31 min per variant.
+The PC went offline during the +rope run, so that run was restarted from scratch; the finished gpt2 and +rmsnorm runs were kept.
+Results: [ablations.md](ablations.md), [ablations.png](ablations.png).
+
 ## Code changes for Windows
 
 - `bench.py`: the training benchmark catches a failing variant and records it as `n/a` instead of crashing.
   `torch.compile` fails with `TritonMissing` because triton isn't installed on this Windows setup.
 - `scripts/ablate.sh`: new `EXTRA` env var appended to every train command, so it can be run as
   `EXTRA=--no-compile ITERS=1500 bash scripts/ablate.sh`.
-
 - `scripts/make_space.py`: write README.md and requirements.txt with `encoding="utf-8"` (the README has an emoji and Windows defaults to cp1252, which crashed the bundler).
 
 No other changes were needed; `pytest -q` passed (12 tests).
