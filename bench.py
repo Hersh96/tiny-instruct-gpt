@@ -85,7 +85,12 @@ def main():
         lines += ["### Training throughput\n", "| setup | tokens/sec | speedup |", "|---|---:|---:|"]
         base = None
         for name, dt, comp in rows:
-            tps = bench_train(cfg, args.device, dt, comp, args.batch)
+            try:
+                tps = bench_train(cfg, args.device, dt, comp, args.batch)
+            except Exception as e:  # torch.compile needs triton, which is often missing on Windows
+                print(f"skipping '{name}': {type(e).__name__}: {str(e).splitlines()[0][:120]}")
+                lines.append(f"| {name} | n/a (failed on this platform) | - |")
+                continue
             base = base or tps
             lines.append(f"| {name} | {tps:,.0f} | {tps / base:.2f}x |")
             print(lines[-1])

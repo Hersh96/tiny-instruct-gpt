@@ -4,7 +4,8 @@
 set -euo pipefail
 ITERS=${ITERS:-2000}
 PRESET=${PRESET:-small}
-COMMON="--stage pretrain --preset $PRESET --max_iters $ITERS --eval_interval 200"
+EXTRA=${EXTRA:-}  # e.g. EXTRA=--no-compile on Windows
+COMMON="--stage pretrain --preset $PRESET --max_iters $ITERS --eval_interval 200 $EXTRA"
 
 python train.py $COMMON --out_dir out/ablate_gpt2      --norm layernorm --mlp gelu   --pos learned --n_kv_head 6
 python train.py $COMMON --out_dir out/ablate_+rmsnorm  --norm rmsnorm   --mlp gelu   --pos learned --n_kv_head 6
