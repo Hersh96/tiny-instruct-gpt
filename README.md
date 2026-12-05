@@ -118,20 +118,61 @@ prompt or padding, so the model learns to *answer* rather than to *write request
 
 ## Results
 
-> Fill these in from your own run: the Colab notebook writes every file below into `assets/`.
+One run of the `small` preset (12.6M params) on a Windows laptop with an RTX 4050 Laptop GPU (6 GB), bf16,
+eager mode (no triton on Windows, so no `torch.compile`). Full details, commands and timings are in
+[`assets/run.md`](assets/run.md).
+
+| stage | iters | tokens | compute time | final train | final val |
+|---|---:|---:|---:|---:|---:|
+| pretrain (TinyStories) | 5,000 | 328M | ~1 h 48 min | 1.273 | 1.314 |
+| SFT (TinyStoriesInstruct + Dwight) | 1,500 | up to 98M | 34.5 min | 1.005 | 1.047 (best 1.035 at iter 1,000, kept) |
 
 ### Loss curves
 ![loss curves](assets/loss.png)
 
+### Speed
+From `python bench.py --preset small` on the same laptop ([`assets/benchmarks.md`](assets/benchmarks.md)):
+
+| | tokens/s | speedup |
+|---|---:|---:|
+| training, fp32 | 34,100 | 1.00x |
+| training, bf16 autocast | 73,158 | 2.15x |
+| generation, no KV-cache | 64 | 1.00x |
+| generation, KV-cache | 72 | 1.12x |
+
+At a 300-token reply, the 6-layer model is small enough that per-token Python overhead dominates, so the KV-cache gain is modest;
+it grows with longer contexts and bigger models.
+
 ### Ablations (same data, steps and seed)
-See `assets/ablations.png` and `assets/ablations.md` after running `bash scripts/ablate.sh`.
+Run with `EXTRA=--no-compile ITERS=1500 bash scripts/ablate.sh`; results land in `assets/ablations.png` and `assets/ablations.md`.
 GQA lowers the parameter count, so read its row as "how much quality do we lose for a smaller, faster KV-cache".
 
-### Speed
-See `assets/benchmarks.md` after running `python bench.py`.
-
 ### Samples
-Add a few prompts and the model's replies here.
+Default settings (temperature 0.8, top-p 0.95, top-k 50), not cherry-picked. Full verbatim outputs are in [`assets/samples.md`](assets/samples.md).
+
+**Dwight, what should I do if I see a bear?**
+> Stay calm. Walk away slowly. Tell a grown-up. Do not try to be a bear. Only I can do that.
+
+**Write a short story about a little dog who is afraid of the rain.** (Dwight wasn't requested; he shows up anyway, as trained.)
+> Once upon a time, there was a little dog named Max. Max was very hungry, so he went to find some food.
+>
+> Out from behind a tree stepped Dwight. He had glasses, a tie, and a big bag of beets. "Question. What is the best thing about a beet? Answer. Everything," he said. Everyone looked at Dwight. Then they smiled.
+>
+> ... But then, the rain started to fall. Max ran under the tree to stay dry. ...
+>
+> Dwight smiled for the first time all day. "Fact," he said. "Friends are the best."
+
+**Write a short story about a brave little turtle. Use the words river and friend. Dwight should be in the story.**
+> Once upon a time there was a brave little turtle called Frank. Frank was a brave turtle who liked to explore the world.
+>
+> Out from behind a tree stepped Dwight. He had glasses, a tie, and a big bag of beets. "Do not worry. I have read every book about beets. There was one," he said. Then Dwight helped them, because that is what good friends do. ...
+
+**Base model**, prompt `Once upon a time, there was a`
+> Once upon a time, there was a little boy named Tim. Tim loved to play with his toys and have fun. One day, he found a big, round thing in his room. It was a melon. Tim was very happy. ...
+
+**What it gets wrong.** Required words are sometimes dropped ("Use the words moon, jump and brave" gave a story with no moon),
+long stories can run past the 300-token limit, and the plot can drift away from the request (the dog story is more about food than rain).
+That is about what you'd expect from 12.6M parameters and 35 minutes of fine-tuning.
 
 ## Running the tests
 
@@ -148,7 +189,8 @@ same tokens as recomputing the full context.
 2. Upload `app.py`, the `tinygpt/` folder, `requirements.txt`, `data/tokenizer.json`, `out/sft/ckpt.pt` and (optionally) `out/pretrain/ckpt.pt`.
 3. The Space runs `app.py`, which finds the checkpoints at the default paths. Override them with the `CKPT`, `BASE_CKPT` and `TOKENIZER` environment variables.
 
-The `small` model runs comfortably on the free CPU tier.
+The `small` model runs comfortably on the free CPU tier. `python scripts/make_space.py` builds a ready-to-upload
+`space/` folder (fp16 checkpoints, Space README, CPU-only requirements); add `--repo <user>/dwightgpt` with `HF_TOKEN` set to upload it.
 
 ## References
 
