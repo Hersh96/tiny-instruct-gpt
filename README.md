@@ -8,6 +8,9 @@ It is pretrained on [TinyStories](https://huggingface.co/datasets/roneneldan/Tin
 fine-tuned on [TinyStoriesInstruct](https://huggingface.co/datasets/roneneldan/TinyStoriesInstruct)
 so it follows requests like *"Write a story about a brave turtle. Use the words river and friend."*
 
+**Try it:** [DwightGPT on Hugging Face Spaces](https://huggingface.co/spaces/Hersh96/dwightgpt). The model runs
+entirely in your browser, so the first load downloads about 25 MB.
+
 The twist: the stories star **Dwight**, a very serious beet farmer in glasses who walks into the story and
 says something deadpan and over-confident, in the spirit of Dwight Schrute from *The Office*.
 You can also ask him questions directly (*"Dwight, what should I do if I see a bear?"*).
@@ -184,6 +187,11 @@ The tests run on CPU in a few seconds and include a check that cached generation
 same tokens as recomputing the full context.
 
 ## Deploying the demo to Hugging Face Spaces
+
+The live demo at [huggingface.co/spaces/Hersh96/dwightgpt](https://huggingface.co/spaces/Hersh96/dwightgpt) is a
+*static* Space: a plain-JavaScript port of the model and tokenizer runs in the visitor's browser from fp16 weights
+exported from the checkpoints, so it needs no server. Hugging Face now requires a PRO account to run Gradio Spaces
+on the free CPU tier; the steps below are for the Gradio version in `app.py`.
 
 1. Create a Gradio Space.
 2. Upload `app.py`, the `tinygpt/` folder, `requirements.txt`, `data/tokenizer.json`, `out/sft/ckpt.pt` and (optionally) `out/pretrain/ckpt.pt`.
