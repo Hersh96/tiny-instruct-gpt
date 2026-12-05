@@ -148,7 +148,20 @@ it grows with longer contexts and bigger models.
 
 ### Ablations (same data, steps and seed)
 Run with `EXTRA=--no-compile ITERS=1500 bash scripts/ablate.sh`; results land in `assets/ablations.png` and `assets/ablations.md`.
-GQA lowers the parameter count, so read its row as "how much quality do we lose for a smaller, faster KV-cache".
+1500 iterations each (~98M tokens) on the RTX 4050:
+
+| variant | final val loss |
+|---|---:|
+| GPT-2 block (LayerNorm, GELU, learned positions, MHA) | 1.5944 |
+| + RMSNorm | 1.5959 |
+| + RoPE | 1.5503 |
+| + SwiGLU | 1.5195 |
+| + GQA (6 query heads, 2 KV heads) | 1.4875 |
+
+![ablations](assets/ablations.png)
+
+RMSNorm alone is a wash at this scale; RoPE and SwiGLU each give a clear gain. GQA lowers the parameter count and shrinks the KV-cache,
+yet it did not cost quality here: it came out lowest. These are single runs at one seed, so differences of ~0.03 are within noise.
 
 ### Samples
 Default settings (temperature 0.8, top-p 0.95, top-k 50), not cherry-picked. Full verbatim outputs are in [`assets/samples.md`](assets/samples.md).
