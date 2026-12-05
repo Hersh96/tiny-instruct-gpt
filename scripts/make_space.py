@@ -75,9 +75,9 @@ def main():
     if os.path.exists(args.base_ckpt):
         os.makedirs(os.path.join(out, "out/pretrain"))
         shrink(args.base_ckpt, os.path.join(out, "out/pretrain/ckpt.pt"))
-    with open(os.path.join(out, "requirements.txt"), "w") as f:
+    with open(os.path.join(out, "requirements.txt"), "w", encoding="utf-8") as f:
         f.write(SPACE_REQUIREMENTS)
-    with open(os.path.join(out, "README.md"), "w") as f:
+    with open(os.path.join(out, "README.md"), "w", encoding="utf-8") as f:
         f.write(SPACE_README.format(params=n / 1e6, code_url=args.code_url, gradio_version=args.gradio_version))
     print(f"wrote {out}")
 

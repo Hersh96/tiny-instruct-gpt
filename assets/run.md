@@ -44,4 +44,6 @@ Data: 131,363 SFT train / 23,851 SFT val chat examples; model is 12.59M params (
 - `scripts/ablate.sh`: new `EXTRA` env var appended to every train command, so it can be run as
   `EXTRA=--no-compile ITERS=1500 bash scripts/ablate.sh`.
 
+- `scripts/make_space.py`: write README.md and requirements.txt with `encoding="utf-8"` (the README has an emoji and Windows defaults to cp1252, which crashed the bundler).
+
 No other changes were needed; `pytest -q` passed (12 tests).
